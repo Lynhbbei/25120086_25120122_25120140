@@ -8,17 +8,17 @@ from ui_console import show_message
 def create_udp_socket(udp_port: int) -> socket.socket:
     udp_sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM) 
     #nhieu process cung bind port 9999
-    udp_port.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    udp_sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
     if hasattr(socket, "SO_REUSEPORT"):  
         try:
-            udp_port.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEPORT, 1)
+            udp_sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEPORT, 1)
         except OSError:
             pass
     #socket gui UDP Broadcast
-    udp_port.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
+    udp_sock.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
     #Bind vao cac card mang tai cong udp_port
-    udp_port.bind(("", udp_port))
-    return udp_port
+    udp_sock.bind(("", udp_sock))
+    return udp_sock
 
 #Luong udp broadcast - gui HELLO moi 3s
 def udp_broadcaster_thread(state: SharedState, udp_sock: socket.socket) -> None:
