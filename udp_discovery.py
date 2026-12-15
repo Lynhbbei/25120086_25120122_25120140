@@ -4,21 +4,23 @@ import time
 from shared_state import PeerInfo, SharedState
 from ui_console import show_message
 
+#UDP socket ho tro Broadcast nhieu instance
 def create_udp_socket(udp_port: int) -> socket.socket:
     udp_sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM) 
-
+    #nhieu process cung bind port 9999
     udp_port.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
     if hasattr(socket, "SO_REUSEPORT"):  
         try:
             udp_port.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEPORT, 1)
         except OSError:
             pass
-
+    #socket gui UDP Broadcast
     udp_port.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
-
+    #Bind vao cac card mang tai cong udp_port
     udp_port.bind(("", udp_port))
     return udp_port
 
+#Luong udp broadcast - gui HELLO moi 3s
 def udp_broadcaster_thread(state: SharedState, udp_sock: socket.socket) -> None:
     while not state.stop_event.is_set():
         with state.peers_lock:
@@ -29,9 +31,11 @@ def udp_broadcaster_thread(state: SharedState, udp_sock: socket.socket) -> None:
         except OSError:
             if state.stop_event.is_set():
                 break
+        #Cho 3s, neu /quit kich hoat stop_event thi thoat
         if state.stop_event.wait(3.0):
             break
 
+#nghe udp broadcast - ktra 10s
 def udp_listener_thread(state: SharedState, udp_sock:socket.socket) -> None:
     while not state.stop_event.is_set():
         try:
@@ -94,6 +98,7 @@ def udp_timeout_thread(state: SharedState) -> None:
         for name in removed:
             show_message(state, f"[*] {name} da offline (timeout 10s).")
 
+#cai dat lenh /list
 def cmd_list(state: SharedState) -> None:
     with state.peers_lock:
         state.ordered_peer_names.clear()
@@ -107,7 +112,8 @@ def cmd_list(state: SharedState) -> None:
                 lines.append(f"  {idx}. {p.name} ({p.ip}:{p.tcp_port})  {p.status}")
             out = "\n".join(lines)
     show_message(state, out)
- 
+
+#cai dat lenh /status
 def cmd_status(state: SharedState, new_status: str) -> None:
     if new_status not in ("online", "away"):
         show_message(state, "[!] Dung cu phap: /status <online|away>")
