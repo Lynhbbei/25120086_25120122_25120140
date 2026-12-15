@@ -32,4 +32,4 @@ class SharedState:
         self.unread_counts: dict[str, int] = {}
  
         self.screen_lock = threading.Lock()
-        self.input_buffer: str = ""
+        self.input_buffer: str = ""        
