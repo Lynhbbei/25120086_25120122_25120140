@@ -17,7 +17,7 @@ def create_udp_socket(udp_port: int) -> socket.socket:
     #socket gui UDP Broadcast
     udp_sock.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
     #Bind vao cac card mang tai cong udp_port
-    udp_sock.bind(("", udp_sock))
+    udp_sock.bind(("", udp_port))
     return udp_sock
 
 #Luong udp broadcast - gui HELLO moi 3s
